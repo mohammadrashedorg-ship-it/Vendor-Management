@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShihabMart | VMS Enterprise Pro Max v7.0.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --bg-main: #f0f4f8;
+            --sidebar-dark: #0f172a;
+            --accent-gold: #fbbf24;
+            --text-primary: #1e293b;
+            --glass-white: rgba(255, 255, 255, 0.98);
+            --neon-blue: #2563eb;
+            --premium-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.15);
+        }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: var(--bg-main); 
+            color: var(--text-primary);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ---------------------------------------------------------
+           PREMIUM ANIMATIONS & CSS ARCHITECTURE
+           --------------------------------------------------------- */
+        .glass-container {
+            background: var(--glass-white);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: var(--premium-shadow);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-btn {
+            position: relative; z-index: 1; overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 11px; font-weight: 900; text-transform: uppercase;
+            letter-spacing: 1.5px; color: #64748b; padding: 16px 24px;
+        }
+        
+        .nav-btn.active-tab { 
+            background: #ffffff !important; color: #1e3a8a !important; 
+            border-bottom: 5px solid var(--accent-gold) !important;
+            box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        .content-section { 
+            display: none; 
+            animation: premiumSlide 0.9s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .content-section.active { display: block; }
+
+        @keyframes premiumSlide {
+            0% { opacity: 0; transform: translateY(100px) scale(0.95); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        .welcome-hero {
+            background: linear-gradient(135deg, #020617 0%, #1e1b4b 50%, #1e3a8a 100%);
+            height: calc(100vh - 180px);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; border-radius: 80px; margin-top: 20px;
+            box-shadow: 0 70px 120px -30px rgba(0, 0, 0, 0.6), inset 0 0 150px rgba(0,0,0,0.4);
+            position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .welcome-hero::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.03) 0%, transparent 60%);
+            animation: pulseBg 15s infinite alternate linear;
+        }
+
+        @keyframes pulseBg {
+            from { transform: rotate(0deg) scale(1); }
+            to { transform: rotate(360deg) scale(1.2); }
+        }
+
+        .report-submenu, .more-dropdown { 
+            display: none; position: absolute; top: 120%; 
+            background: #ffffff; min-width: 320px; border-radius: 30px; 
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.4); z-index: 10002; 
+            border: 1px solid #e2e8f0; overflow: hidden; padding: 10px;
+        }
+        .report-submenu.active-menu, .more-dropdown.active { display: block; animation: menuIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+
+        @keyframes menuIn { from { opacity: 0; transform: translateY(20px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        .sub-link { 
+            padding: 18px 25px; display: flex; align-items: center; gap: 15px; 
+            font-size: 11px; font-weight: 900; text-transform: uppercase; 
+            transition: 0.3s; border-radius: 20px; color: #1e293b; cursor: pointer;
+        }
+        .sub-link:hover { background: #f8fafc; color: #2563eb; transform: translateX(10px); }
+
+        .sum-box {
+            background: #0f172a; color: #fbbf24; padding: 30px 45px; border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4); border: 4px solid #fbbf24;
+            transition: all 0.4s ease; transform: translateZ(0);
+        }
+        .sum-box:hover { transform: scale(1.02); box-shadow: 0 40px 80px rgba(251, 191, 36, 0.2); }
+
+        .premium-table thead th { 
+            background: #020617; color: #ffffff; font-size: 10px; 
+            text-transform: uppercase; letter-spacing: 2px; padding: 25px; 
+            font-weight: 900; border: none;
+        }
+        .premium-table tbody td { 
+            padding: 22px 25px; border-bottom: 1px solid #f1f5f9; 
+            font-size: 13px; font-weight: 700; color: #334155;
+        }
+        
+        input, select { 
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            border: 2px solid #e2e8f0 !important; border-radius: 25px; padding: 18px; 
+            background: #ffffff; font-weight: 800;
+        }
+        input:focus, select:focus { border-color: #fbbf24 !important; box-shadow: 0 15px 30px rgba(251, 191, 36, 0.15); outline: none; }
+
+        .bulk-delete-btn { 
+            background: #ef4444; color: white; padding: 12px 24px; border-radius: 15px; 
+            font-size: 11px; font-weight: 900; letter-spacing: 1px; display: none;
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.2);
+        }
+    </style>
+
+    <script type="module">
+        /* ---------------------------------------------------------
+           FIREBASE MASTER ENGINE (v7.0.0 Enterprise Recovery)
+           --------------------------------------------------------- */
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, updateDoc, doc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAPsS7mkDi9prFMT7KG1iZ03boKzF_fgzQ",
+            authDomain: "shihabmart-vms.firebaseapp.com",
+            projectId: "shihabmart-vms",
+            storageBucket: "shihabmart-vms.firebasestorage.app",
+            messagingSenderId: "103915416828",
+            appId: "1:103915416828:web:04f796d55e8fbd5d843b79"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        let globalVendorsList = [];
+
+        window.switchTab = (tabId, btnId) => {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active-tab'));
+            const target = document.getElementById(tabId);
+            if(target) target.classList.add('active');
+            if(btnId) document.getElementById(btnId)?.classList.add('active-tab');
+            if(tabId === 'management-section') loadManagementTables();
+            loadVendors();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.toggleReportDropdown = (e) => { e.stopPropagation(); document.getElementById('reportSubMenu').classList.toggle('active-menu'); };
+        window.toggleMoreMenu = (e) => { e.stopPropagation(); document.getElementById('moreDropdown').classList.toggle('active'); };
+        
+        document.addEventListener('click', () => {
+            document.getElementById('reportSubMenu')?.classList.remove('active-menu');
+            document.getElementById('moreDropdown')?.classList.remove('active');
+        });
+
+        /* ---------------------------------------------------------
+           VENDOR LOGIC
+           --------------------------------------------------------- */
+        window.saveVendor = async () => {
+            const editId = document.getElementById('editVendorId').value;
+            const data = {
+                name: document.getElementById('vName').value.trim().toUpperCase(),
+                bankName: document.getElementById('vBankName').value.trim().toUpperCase(),
+                accName: document.getElementById('vAccName').value.trim().toUpperCase(),
+                accNo: document.getElementById('vAccNo').value.trim(),
+                commitDays: parseInt(document.getElementById('vCommitDays').value) || 0,
+                updated: new Date()
+            };
+
+            if(!data.name || !data.bankName || !data.accNo) return alert("❌ Validation Error: Please Fill All Enterprise Details!");
+            const btn = event.target; btn.innerText = "Syncing Cloud...";
+
+            try {
+                if(editId) { await updateDoc(doc(db, "vendors", editId), data); }
+                else {
+                    const q = query(collection(db, "vendors"), where("name", "==", data.name));
+                    const snap = await getDocs(q);
+                    if(!snap.empty) return alert("⚠ Security: Account with this Name Already Exists!");
+                    await addDoc(collection(db, "vendors"), {...data, created: new Date(), status: "Active"});
+                }
+                resetVendorForm(); loadVendors(); alert("✅ Cloud Synchronization Success!");
+            } catch (e) { alert("Error: " + e.message); }
+            finally { btn.innerText = editId ? "Update Vendor Profile" : "Register Enterprise Account"; }
+        };
+
+        window.resetVendorForm = () => {
+            ['vName', 'vBankName', 'vAccName', 'vAccNo', 'vCommitDays', 'editVendorId'].forEach(id => {
+                const el = document.getElementById(id); if(el) el.value = "";
+            });
+            document.getElementById('vendorSubmitBtn').innerText = "Register Enterprise Account";
+        };
+
+        window.editVendor = (id, name, bank, accName, accNo, days) => {
+            document.getElementById('editVendorId').value = id;
+            document.getElementById('vName').value = name;
+            document.getElementById('vBankName').value = bank;
+            document.getElementById('vAccName').value = accName;
+            document.getElementById('vAccNo').value = accNo;
+            document.getElementById('vCommitDays').value = days;
+            document.getElementById('vendorSubmitBtn').innerText = "Update Vendor Profile";
+            switchTab('vendor-section', 'btn-v');
+        };
+
+        window.loadVendors = async () => {
+            const snap = await getDocs(collection(db, "vendors"));
+            globalVendorsList = [];
+            ['dueVendor', 'payVendor', 'repVendor'].forEach(id => {
+                const el = document.getElementById(id); if(!el) return;
+                el.innerHTML = id === 'repVendor' ? '<option value="ALL">--- ALL VENDORS (GLOBAL) ---</option>' : '<option value="">Select Vendor Company</option>';
+                snap.forEach(v => {
+                    const d = v.data();
+                    if(id === 'dueVendor') globalVendorsList.push({...d, id: v.id});
+                    el.innerHTML += `<option value="${d.name}">${d.name}</option>`;
+                });
+            });
+        };
+
+        /* ---------------------------------------------------------
+           TRANSACTION & DISBURSEMENT (Data Clear Logic Added)
+           --------------------------------------------------------- */
+        window.handleEntry = async (type) => {
+            const prefix = type === 'DUE' ? 'due' : 'pay';
+            const vendorName = document.getElementById(`${prefix}Vendor`).value;
+            const amount = parseFloat(document.getElementById(`${prefix}Amount`).value);
+            if(!vendorName || isNaN(amount)) return alert("❌ Error: Incomplete Transaction Data!");
+
+            const btn = event.target; btn.disabled = true;
+            try {
+                let slipUrl = "";
+                const fileInput = document.getElementById(`${prefix}Slip`);
+                const file = fileInput.files[0];
+                if(file) {
+                    const sRef = ref(storage, `slips/${Date.now()}_${file.name}`);
+                    await uploadBytes(sRef, file);
+                    slipUrl = await getDownloadURL(sRef);
+                }
+
+                const vendorObj = globalVendorsList.find(v => v.name === vendorName);
+                let dataObj = { 
+                    vendor: vendorName, date: document.getElementById(`${prefix}Date`).value, 
+                    amount, slipUrl, type, status: type === 'DUE' ? "Due" : "Paid",
+                    bankName: vendorObj?.bankName || "N/A", accNo: vendorObj?.accNo || "N/A",
+                    commitDays: vendorObj?.commitDays || 0
+                };
+
+                if(type === 'DUE') {
+                    dataObj.grnNo = document.getElementById('dueGRNNo').value || "INV-GEN";
+                    dataObj.grnValue = parseFloat(document.getElementById('dueGRNVal').value) || 0;
+                    dataObj.rtv = parseFloat(document.getElementById('dueRTV').value) || 0;
+                } else {
+                    const sel = document.getElementById('payGRNNo');
+                    if(sel.value) await updateDoc(doc(db, "transactions", sel.value), { status: "Paid" });
+                    dataObj.grnNo = "SETTLEMENT";
+                }
+
+                await addDoc(collection(db, "transactions"), dataObj);
+                alert("✅ Cloud Sync Success!");
+
+                // --- DATA CLEAR LOGIC START ---
+                document.getElementById(`${prefix}Vendor`).value = "";
+                document.getElementById(`${prefix}Date`).value = "";
+                document.getElementById(`${prefix}Amount`).value = "0.00";
+                fileInput.value = ""; // Clear file
+                if(type === 'DUE') {
+                    document.getElementById('dueGRNNo').value = "";
+                    document.getElementById('dueGRNVal').value = "";
+                    document.getElementById('dueRTV').value = "";
+                } else {
+                    document.getElementById('payGRNNo').innerHTML = '<option value="">Select Invoice</option>';
+                    document.getElementById('payBankDisplay').innerHTML = "";
+                }
+                // --- DATA CLEAR LOGIC END ---
+
+                // switchTab('welcome-screen'); // FIXED: Removed redirect to stay on same page
+            } catch (e) { alert("Critical Sync Error: " + e.message); }
+            finally { btn.disabled = false; }
+        };
+
+        /* ---------------------------------------------------------
+           REPORT HUB & AGING ANALYTICS
+           --------------------------------------------------------- */
+        window.openReportInterface = (type) => {
+            document.getElementById('currentReportType').value = type;
+            const filters = document.getElementById('dateFilterGroup');
+            filters.style.display = ['details', 'bankHistory', 'paid'].includes(type) ? 'flex' : 'none';
+            
+            ['standardHeader', 'bankHeader', 'summaryHeader'].forEach(h => document.getElementById(h).style.display = 'none');
+            if(type === 'bankHistory') document.getElementById('bankHeader').style.display = 'table-header-group';
+            else if(type === 'summary') document.getElementById('summaryHeader').style.display = 'table-header-group';
+            else document.getElementById('standardHeader').style.display = 'table-header-group';
+
+            document.getElementById('repRows').innerHTML = "";
+            document.getElementById('totalAmountDisplay').innerText = "0.00";
+            switchTab('report-interface-section');
+        };
+
+        window.generateFinalReport = async () => {
+            const mode = document.getElementById('currentReportType').value;
+            const from = document.getElementById('repFromDate').value;
+            const to = document.getElementById('repToDate').value;
+            const vFilter = document.getElementById('repVendor').value;
+            const today = new Date();
+            let totalSum = 0;
+
+            const snap = await getDocs(query(collection(db, "transactions"), orderBy("date", "asc")));
+            const tbody = document.getElementById('repRows'); tbody.innerHTML = "";
+
+            if(mode === 'summary') {
+                let stats = {};
+                snap.forEach(ds => {
+                    const d = ds.data();
+                    if(vFilter === "ALL" || d.vendor === vFilter) {
+                        if(!stats[d.vendor]) stats[d.vendor] = { g:0, r:0, p:0, pd:0 };
+                        if(d.type === 'DUE') {
+                            stats[d.vendor].g += (d.grnValue || d.amount);
+                            stats[d.vendor].r += (d.rtv || 0);
+                            stats[d.vendor].p += d.amount;
+                        } else stats[d.vendor].pd += d.amount;
+                    }
+                });
+                Object.keys(stats).forEach((v, i) => {
+                    const bal = stats[v].p - stats[v].pd; totalSum += bal;
+                    tbody.innerHTML += `<tr class="bg-white border-b"><td class="p-5">${i+1}</td><td>Current</td><td class="font-black uppercase">${v}</td><td>${stats[v].g.toFixed(2)}</td><td>${stats[v].r.toFixed(2)}</td><td>${stats[v].p.toFixed(2)}</td><td>${stats[v].pd.toFixed(2)}</td><td class="font-black text-blue-700">৳ ${bal.toFixed(2)}</td></tr>`;
+                });
+            } else {
+                snap.forEach(ds => {
+                    const d = ds.data();
+                    const entryDate = new Date(d.date);
+                    const diffDays = Math.ceil(Math.abs(today - entryDate) / (1000 * 60 * 60 * 24));
+                    let show = false;
+
+                    if(vFilter !== "ALL" && d.vendor !== vFilter) return;
+
+                    if(mode === 'todayPayment') { if(d.status === 'Due' && diffDays >= (d.commitDays || 0)) show = true; }
+                    else if(mode === 'bankHistory') { if(d.type === 'PAYMENT' && d.date >= from && d.date <= to) show = true; }
+                    else if(mode === 'pending') { if(d.status === 'Due') show = true; }
+                    else if(mode === 'paid') { if(d.status === 'Paid' && d.date >= from && d.date <= to) show = true; }
+                    else if(mode === 'details') { if(!from || (d.date >= from && d.date <= to)) show = true; }
+
+                    if(show) {
+                        totalSum += d.amount;
+                        if(mode === 'bankHistory') {
+                            tbody.innerHTML += `<tr><td>${d.date}</td><td class="font-black uppercase">${d.vendor}</td><td>${d.bankName}</td><td class="font-mono text-indigo-700 font-bold">${d.accNo}</td><td class="font-black">৳ ${d.amount}</td><td>PAYMENT</td></tr>`;
+                        } else {
+                            tbody.innerHTML += `<tr><td>${d.date}</td><td class="font-black uppercase">${d.vendor}</td><td>${d.grnNo}</td><td>${(d.grnValue || d.amount).toFixed(2)}</td><td>${(d.rtv || 0).toFixed(2)}</td><td class="font-black">৳ ${d.amount.toFixed(2)}</td><td>${d.type}</td><td class="font-black ${d.status === 'Paid' ? 'text-green-600' : 'text-orange-600'}">${d.status}</td></tr>`;
+                        }
+                    }
+                });
+            }
+            document.getElementById('totalAmountDisplay').innerText = totalSum.toLocaleString('en-IN', {minimumFractionDigits: 2});
+        };
+
+        /* ---------------------------------------------------------
+           MANAGEMENT & BULK DELETE CONSOLE
+           --------------------------------------------------------- */
+        window.loadManagementTables = async () => {
+            const vTable = document.getElementById('manageVendorRows');
+            const tTable = document.getElementById('manageTransRows');
+            const vSnap = await getDocs(collection(db, "vendors"));
+            vTable.innerHTML = "";
+            vSnap.forEach(d => {
+                const v = d.data();
+                vTable.innerHTML += `<tr><td><input type="checkbox" class="vendor-check" value="${d.id}"></td><td class="font-bold uppercase">${v.name}</td><td class="text-right">
+                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-lg text-[10px] font-black cursor-pointer mr-2" onclick="editVendor('${d.id}', '${v.name}', '${v.bankName}', '${v.accName}', '${v.accNo}', ${v.commitDays})">EDIT</span>
+                    <span class="cursor-pointer text-red-600 font-black" onclick="cloudDelete('vendors', '${d.id}')">DEL</span></td></tr>`;
+            });
+            const tSnap = await getDocs(query(collection(db, "transactions"), orderBy("date", "desc")));
+            tTable.innerHTML = "";
+            tSnap.forEach(d => {
+                const t = d.data();
+                tTable.innerHTML += `<tr><td><input type="checkbox" class="trans-check" value="${d.id}"></td><td>${t.date}</td><td class="uppercase font-black">${t.vendor}</td><td class="font-bold">৳${t.amount}</td><td class="text-right"><span class="cursor-pointer text-red-600 font-black" onclick="cloudDelete('transactions', '${d.id}')">DEL</span></td></tr>`;
+            });
+            
+            document.querySelectorAll('.vendor-check, .trans-check').forEach(cb => {
+                cb.addEventListener('change', () => {
+                    const type = cb.classList.contains('vendor-check') ? 'vendor' : 'trans';
+                    document.getElementById(`bulk-${type}-btn`).style.display = document.querySelectorAll(`.${type}-check:checked`).length > 0 ? 'inline-block' : 'none';
+                });
+            });
+        };
+
+        window.bulkDelete = async (type) => {
+            const selected = document.querySelectorAll(`.${type}-check:checked`);
+            if(!confirm(`⚠ DELETE ${selected.length} RECORDS PERMANENTLY?`)) return;
+            const batch = writeBatch(db);
+            selected.forEach(cb => batch.delete(doc(db, type === 'vendor' ? 'vendors' : 'transactions', cb.value)));
+            await batch.commit(); loadManagementTables();
+        };
+
+        window.cloudDelete = async (col, id) => { if(confirm("⚠ Delete?")) { await deleteDoc(doc(db, col, id)); loadManagementTables(); } };
+        window.calculateFinal = () => {
+            const g = parseFloat(document.getElementById('dueGRNVal').value) || 0;
+            const r = parseFloat(document.getElementById('dueRTV').value) || 0;
+            document.getElementById('dueAmount').value = (g - r).toFixed(2);
+        };
+
+        window.onVendorSelectPayment = async (v) => {
+            const vendor = globalVendorsList.find(x => x.name === v);
+            const box = document.getElementById('payBankDisplay');
+            if(vendor) {
+                box.innerHTML = `<div class="mt-4 p-6 bg-blue-50 border-2 border-blue-100 rounded-[30px]"><p class="font-bold text-slate-700">${vendor.bankName}</p><p class="text-2xl font-black text-indigo-900">${vendor.accNo}</p></div>`;
+                const q = query(collection(db, "transactions"), where("vendor", "==", v), where("status", "==", "Due"));
+                const snap = await getDocs(q);
+                const sel = document.getElementById('payGRNNo');
+                sel.innerHTML = '<option value="">Select Invoice</option>';
+                snap.forEach(d => sel.innerHTML += `<option value="${d.id}" data-amt="${d.data().amount}">${d.data().grnNo} | ৳ ${d.data().amount}</option>`);
+            } else box.innerHTML = "";
+        };
+
+        window.onload = () => switchTab('welcome-screen');
+    </script>
+</head>
+<body class="antialiased">
+
+    <nav class="bg-[#0f172a] text-white p-5 sticky top-0 z-[10001] border-b-4 border-yellow-400 shadow-2xl">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-5 cursor-pointer" onclick="switchTab('welcome-screen')">
+                <div class="w-14 h-14 bg-yellow-400 rounded-3xl flex items-center justify-center shadow-2xl rotate-3 hover:rotate-0 transition"><span class="text-blue-950 font-black text-3xl">SM</span></div>
+                <div>
+                    <h1 style="font-family: 'Orbitron';" class="text-2xl font-black tracking-widest uppercase">ShihabMart <span class="text-yellow-400">VMS</span></h1>
+                    <p class="text-[9px] font-bold tracking-[0.4em] uppercase opacity-50">Enterprise Edition v7.0.0</p>
+                </div>
+            </div>
+            <div class="flex gap-2 items-center">
+                <button id="btn-v" onclick="switchTab('vendor-section', 'btn-v')" class="nav-btn">Vendors</button>
+                <button id="btn-d" onclick="switchTab('due-section', 'btn-d')" class="nav-btn">Purchases</button>
+                <button id="btn-p" onclick="switchTab('payment-section', 'btn-p')" class="nav-btn">Payments</button>
+                <div class="relative">
+                    <button onclick="toggleReportDropdown(event)" class="bg-yellow-400 text-blue-950 px-8 py-4 rounded-2xl font-black text-[11px] uppercase shadow-2xl transition hover:bg-white">Reports Hub ▼</button>
+                    <div id="reportSubMenu" class="report-submenu">
+                        <a onclick="openReportInterface('todayPayment')" class="sub-link text-red-600">📅 Today Payment (Aging)</a>
+                        <a onclick="openReportInterface('summary')" class="sub-link">📊 Total Balance Summary</a>
+                        <a onclick="openReportInterface('details')" class="sub-link">📝 Transaction Ledger</a>
+                        <a onclick="openReportInterface('bankHistory')" class="sub-link text-indigo-600">🏦 Bank Details Report</a>
+                        <a onclick="openReportInterface('pending')" class="sub-link text-orange-600">⏳ Pending Analysis</a>
+                        <a onclick="openReportInterface('paid')" class="sub-link text-green-600">✅ Paid Analysis</a>
+                    </div>
+                </div>
+                <div class="relative ml-2">
+                    <button onclick="toggleMoreMenu(event)" class="bg-slate-700 w-12 h-12 rounded-xl flex items-center justify-center">⚙️</button>
+                    <div id="moreDropdown" class="more-dropdown right-0">
+                        <a onclick="switchTab('management-section')" class="sub-link">🛠 Management Console</a>
+                        <a onclick="location.reload()" class="sub-link">🔄 Cloud Sync Refresh</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-4 space-y-12">
+
+        <div id="reportTotalBox" class="flex justify-end mb-4">
+            <div class="sum-box text-right">
+                <p class="text-[10px] uppercase font-black tracking-widest opacity-60">Calculated Summation</p>
+                <h3 class="text-4xl font-black">৳ <span id="totalAmountDisplay">0.00</span></h3>
+            </div>
+        </div>
+
+        <section id="welcome-screen" class="content-section active">
+            <div class="welcome-hero text-white">
+                <div class="w-32 h-32 bg-yellow-400 rounded-[45px] flex items-center justify-center mb-10 shadow-2xl rotate-6 animate-bounce">
+                    <span class="text-blue-950 text-6xl font-black">SM</span>
+                </div>
+                <h2 style="font-family: 'Orbitron';" class="text-7xl font-black tracking-tighter mb-4 uppercase">ShihabMart LTD</h2>
+                <p class="text-2xl font-light tracking-[0.4em] text-yellow-400 uppercase mb-20">Vendor Management & Payment System</p>
+                <div class="flex gap-8">
+                    <button onclick="switchTab('due-section', 'btn-d')" class="bg-white text-blue-950 px-14 py-7 rounded-[40px] font-black uppercase shadow-2xl hover:scale-105 transition">Start Entry</button>
+                    <button onclick="openReportInterface('todayPayment')" class="bg-yellow-400 text-blue-950 px-14 py-7 rounded-[40px] font-black uppercase shadow-2xl hover:scale-105 transition">View Reports</button>
+                </div>
+                <p class="absolute bottom-16 text-slate-400 text-sm font-bold uppercase tracking-[0.5em]">Prepared By <span class="text-white border-b-2 border-yellow-400">Mr. Rashed</span></p>
+            </div>
+        </section>
+
+        <section id="vendor-section" class="content-section glass-container p-16 rounded-[60px] border-t-[12px] border-indigo-600">
+            <h2 class="text-4xl font-black text-center uppercase tracking-tighter mb-12">Enterprise Account Management</h2>
+            <input type="hidden" id="editVendorId">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <input type="text" id="vName" placeholder="COMPANY FULL NAME" class="w-full p-8 rounded-[35px] font-black uppercase shadow-inner">
+                <input type="text" id="vBankName" placeholder="BANK NAME" class="w-full p-8 rounded-[35px] font-black uppercase shadow-inner">
+                <input type="text" id="vAccName" placeholder="ACCOUNT HOLDER NAME" class="w-full p-8 rounded-[35px] font-black uppercase shadow-inner">
+                <input type="text" id="vAccNo" placeholder="ACCOUNT NUMBER" class="w-full p-8 rounded-[35px] font-black shadow-inner">
+                <div class="md:col-span-2">
+                    <label class="text-[10px] font-black ml-6 uppercase text-indigo-500">Commitment Days (Aging Factor)</label>
+                    <input type="number" id="vCommitDays" placeholder="Example: 30" class="w-full p-8 rounded-[35px] font-black bg-indigo-50 border-indigo-100">
+                </div>
+                <button id="vendorSubmitBtn" onclick="saveVendor()" class="md:col-span-2 bg-indigo-600 text-white p-10 rounded-[45px] font-black uppercase text-xl shadow-2xl active:scale-95">Register Enterprise Account</button>
+                <button onclick="resetVendorForm()" class="md:col-span-2 text-slate-400 font-bold uppercase text-[10px]">Reset / Clear Data</button>
+            </div>
+        </section>
+
+        <section id="due-section" class="content-section glass-container p-14 rounded-[60px] border-t-[12px] border-orange-500">
+            <h2 class="text-4xl font-black text-center uppercase tracking-tighter mb-10 text-slate-800">📦 Cloud Purchase Entry</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="space-y-8">
+                    <select id="dueVendor" class="w-full p-8 rounded-[35px] font-black"></select>
+                    <input type="date" id="dueDate" class="w-full p-8 rounded-[35px] font-black">
+                    <input type="text" id="dueGRNNo" placeholder="INVOICE / GRN NUMBER" class="w-full p-8 rounded-[35px] font-black uppercase shadow-inner">
+                </div>
+                <div class="space-y-8">
+                    <div class="grid grid-cols-2 gap-6">
+                        <input type="number" id="dueGRNVal" oninput="calculateFinal()" placeholder="GROSS VALUE" class="p-8 rounded-[35px] font-black bg-slate-50">
+                        <input type="number" id="dueRTV" oninput="calculateFinal()" placeholder="RTV DEDUCTION" class="p-8 rounded-[35px] font-black bg-slate-50 text-red-600">
+                    </div>
+                    <div class="p-12 bg-orange-50 rounded-[50px] text-center border-2 border-orange-100">
+                        <p class="text-[12px] font-black uppercase text-orange-600 mb-3">Net Payable Amount</p>
+                        <input type="number" id="dueAmount" class="w-full bg-transparent text-6xl font-black text-orange-900 text-center" readonly value="0.00">
+                    </div>
+                    <input type="file" id="dueSlip" class="w-full p-8 border-4 border-dotted rounded-[40px] text-xs font-black">
+                </div>
+                <button onclick="handleEntry('DUE')" class="md:col-span-2 bg-orange-600 text-white py-10 rounded-[50px] font-black text-2xl uppercase shadow-2xl">Confirm Cloud Sync</button>
+            </div>
+        </section>
+
+        <section id="payment-section" class="content-section glass-container p-14 rounded-[60px] border-t-[12px] border-green-600">
+            <h2 class="text-4xl font-black uppercase tracking-tighter mb-10 text-slate-800">💸 Authorize Disbursement</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="space-y-8">
+                    <select id="payVendor" onchange="onVendorSelectPayment(this.value)" class="w-full p-8 rounded-[40px] font-black"></select>
+                    <div id="payBankDisplay"></div>
+                    <select id="payGRNNo" onchange="document.getElementById('payAmount').value = this.options[this.selectedIndex].getAttribute('data-amt')" class="w-full p-8 rounded-[40px] font-black bg-yellow-50"></select>
+                </div>
+                <div class="space-y-8">
+                    <input type="date" id="payDate" class="w-full p-8 rounded-[40px] font-black">
+                    <input type="number" id="payAmount" class="w-full p-12 rounded-[50px] font-black text-6xl text-center bg-green-50 text-green-700 shadow-inner" placeholder="0.00">
+                    <input type="file" id="paySlip" class="w-full p-8 border-2 border-dashed rounded-[40px] text-xs font-bold text-slate-400">
+                </div>
+                <button onclick="handleEntry('PAYMENT')" class="md:col-span-2 bg-green-600 text-white py-10 rounded-[55px] font-black text-2xl uppercase shadow-2xl">Authorize Payment Slip</button>
+            </div>
+        </section>
+
+        <section id="report-interface-section" class="content-section glass-container p-12 rounded-[55px] border-t-[12px] border-slate-900 shadow-2xl">
+            <div id="reportFilters" class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12 bg-slate-50 p-10 rounded-[45px] items-end border">
+                <div id="dateFilterGroup" class="col-span-2 flex gap-4">
+                    <div class="flex-1"><label class="text-[10px] font-black uppercase opacity-50 ml-4">From</label><input type="date" id="repFromDate" class="w-full p-5 rounded-3xl font-black shadow-inner"></div>
+                    <div class="flex-1"><label class="text-[10px] font-black uppercase opacity-50 ml-4">To</label><input type="date" id="repToDate" class="w-full p-5 rounded-3xl font-black shadow-inner"></div>
+                </div>
+                <select id="repVendor" class="p-6 rounded-3xl font-black shadow-inner uppercase text-xs"></select>
+                <button onclick="generateFinalReport()" class="bg-blue-950 text-white p-6 rounded-3xl font-black text-[10px] uppercase shadow-2xl transition hover:scale-105">Analyze Cloud Data</button>
+            </div>
+            <div class="overflow-x-auto rounded-[45px] border shadow-2xl bg-white min-h-[500px]">
+                <table id="repTable" class="w-full premium-table">
+                    <thead id="standardHeader">
+                        <tr><th>Date</th><th>Vendor</th><th>Invoice</th><th>Gross</th><th>RTV</th><th>Net Payable</th><th>Type</th><th>Status</th></tr>
+                    </thead>
+                    <thead id="bankHeader" style="display:none;" class="bg-indigo-950 text-white"><tr><th>Date</th><th>Vendor</th><th>Bank Info</th><th>A/C Details</th><th>Amount</th><th>Type</th></tr></thead>
+                    <thead id="summaryHeader" style="display:none;" class="bg-slate-900 text-white"><tr><th>SL</th><th>Period</th><th>Vendor</th><th>Gross (G)</th><th>RTV (R)</th><th>Payable (G-R)</th><th>Paid</th><th>Balance</th></tr></thead>
+                    <tbody id="repRows"></tbody>
+                </table>
+            </div>
+            <div class="mt-10 flex justify-end">
+                <button onclick="XLSX.writeFile(XLSX.utils.table_to_book(document.getElementById('repTable')), 'ShihabMart_Enterprise_VMS.xlsx')" class="bg-slate-950 text-white px-12 py-7 rounded-[30px] font-black text-[11px] uppercase shadow-2xl hover:bg-green-700 transition">📥 Export to Cloud Excel</button>
+            </div>
+            <input type="hidden" id="currentReportType">
+        </section>
+
+        <section id="management-section" class="content-section glass-container p-12 rounded-[50px] border-t-[12px] border-blue-950">
+            <h2 class="text-4xl font-black text-center uppercase mb-12">Cloud Database Console</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="glass-container p-10 rounded-[50px] border overflow-hidden">
+                    <div class="flex justify-between items-center mb-8">
+                        <h3 class="font-black text-indigo-900 uppercase tracking-widest">Enterprise Vendors</h3>
+                        <button id="bulk-vendor-btn" onclick="bulkDelete('vendor')" class="bulk-delete-btn">DELETE SELECTED</button>
+                    </div>
+                    <table class="w-full premium-table"><thead><tr class="bg-slate-900 text-white"><th>Sel</th><th>Name</th><th class="text-right">Action</th></tr></thead><tbody id="manageVendorRows"></tbody></table>
+                </div>
+                <div class="glass-container p-10 rounded-[50px] border overflow-hidden">
+                    <div class="flex justify-between items-center mb-8">
+                        <h3 class="font-black text-indigo-900 uppercase tracking-widest">Transaction Records</h3>
+                        <button id="bulk-trans-btn" onclick="bulkDelete('trans')" class="bulk-delete-btn">DELETE SELECTED</button>
+                    </div>
+                    <table class="w-full premium-table"><thead><tr class="bg-slate-900 text-white"><th>Sel</th><th>Date</th><th>Vendor</th><th>Amt</th><th class="text-right">Action</th></tr></thead><tbody id="manageTransRows"></tbody></table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-24 opacity-30 text-[11px] font-black uppercase tracking-[0.6em]">
+        &copy; 2026 SHIHABMART ENTERPRISE | VMS v7.0.0 | PREPARED BY RASHED
+    </footer>
+</body>
+</html>
